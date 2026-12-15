@@ -4,7 +4,7 @@ Two **Power Systems Analysis** coursework assignments in MATLAB and Simulink cov
 
 | Folder | Topic | Tools & Concepts |
 |---|---|---|
-| [`bundle-line-parameters/`](bundle-line-parameters/) | Per-unit-length inductance and capacitance for a horizontal 3-phase bundled-conductor line (`n = 2, 3, 4`) | MATLAB (`inputdlg`), `GMD`, `GMR_L`, `GMR_C`, hand-calculation check |
+| [`bundle-line-parameters/`](bundle-line-parameters/) | Per-unit-length inductance and capacitance for a horizontal 3-phase bundled-conductor line (`n = 2, 3, 4`) | MATLAB (`inputdlg`), `GMD`, `GMR_L`, `GMR_C`, manual calculation check |
 | [`pv-curve-rl-rc-loads/`](pv-curve-rl-rc-loads/) | Three-phase radial network model, impedance sweep, and P–V nose curves under variable `R–L` and `R–C` loads | Simulink / Simscape Electrical (`powergui`, `sim`), transformers, voltage stability |
 
 Each folder includes the MATLAB script (and Simulink model for Part 2), the original Persian assignment report (`report-fa.pdf`), and an `images/` folder with figures and screenshots from the report.
@@ -27,7 +27,7 @@ Folder: [`bundle-line-parameters/`](bundle-line-parameters/)
 
 2. **Subconductor Self-GMR ($r'$)** for a solid cylindrical conductor of radius $r$ (accounting for internal flux linkage):
 
-   $$r' = r\,e^{-1/4} \approx 0.7788\,r$$
+   $$r' = e^{-1/4}\,r \approx 0.7788\,r$$
 
 3. **Bundle Geometric Mean Radius** for inductance ($\mathrm{GMR}_L$, using $r'$) and capacitance ($\mathrm{GMR}_C$, using outer radius $r$) with subconductor spacing $d$:
 
@@ -41,24 +41,54 @@ Folder: [`bundle-line-parameters/`](bundle-line-parameters/)
 
    $$L = 2 \times 10^{-7}\,\ln\!\left(\frac{\mathrm{GMD}}{\mathrm{GMR}_L}\right)\ \text{H/m}, \qquad C = \frac{2\pi\varepsilon_0}{\ln\!\left(\dfrac{\mathrm{GMD}}{\mathrm{GMR}_C}\right)}\ \text{F/m}$$
 
-### Sample Output & Hand Calculation
+### Manual Calculations (Without MATLAB)
 
-Test case: $D = 1\ \text{m}$, $n = 4$ subconductors, $d = 0.4\ \text{m}$, $r = 0.05\ \text{m}$:
+Given parameters for the 4-subconductor bundle test case:
+- Phase spacing: $D = 1\ \text{m}$
+- Bundle subconductor spacing: $d = 0.4\ \text{m}$
+- Subconductor radius: $r = 0.05\ \text{m}$
+- Number of subconductors per bundle: $n = 4$
 
-| Quantity | MATLAB Output | Hand Calculation |
+Step-by-step calculation:
+
+- **Subconductor self-GMR:**
+
+  $$r' = e^{-1/4}\,r \approx 0.7788\,r = 0.0389\ \text{m}$$
+
+- **Geometric Mean Distance:**
+
+  $$\mathrm{GMD} = \sqrt[3]{D \times D \times 2D} = 1.26\ \text{m}$$
+
+- **Inductance GMR:**
+
+  $$\mathrm{GMR}_L = 1.09 \sqrt[4]{r' \times d^3} = 0.243\ \text{m}$$
+
+- **Capacitance GMR:**
+
+  $$\mathrm{GMR}_C = 1.09 \sqrt[4]{r \times d^3} = 0.259\ \text{m}$$
+
+- **Per-phase inductance:**
+
+  $$L = 2 \times 10^{-7} \ln\!\left(\frac{\mathrm{GMD}}{\mathrm{GMR}_L}\right) = 3.29161 \times 10^{-7}\ \text{H/m}$$
+
+- **Per-phase capacitance:**
+
+  $$C = \frac{2\pi\varepsilon_0}{\ln\!\left(\dfrac{\mathrm{GMD}}{\mathrm{GMR}_C}\right)} = 3.51943 \times 10^{-11}\ \text{F/m}$$
+
+#### Comparison with MATLAB Output
+
+![Command Window output](bundle-line-parameters/images/command-window-output.png)
+
+| Quantity | Manual Calculation (Without MATLAB) | MATLAB Command Window Output |
 |---|---|---|
-| $r'$ | $0.03894\ \text{m}$ | $0.0389\ \text{m}$ |
-| $\mathrm{GMD}$ | $1.2599\ \text{m}$ | $1.26\ \text{m}$ |
-| $\mathrm{GMR}_L$ | $0.2435\ \text{m}$ | $0.243\ \text{m}$ |
-| $\mathrm{GMR}_C$ | $0.2586\ \text{m}$ | $0.259\ \text{m}$ |
-| **Inductance $L$** | **$3.2870 \times 10^{-7}\ \text{H/m}$** ($0.3287\ \text{mH/km}$) | $3.2916 \times 10^{-7}\ \text{H/m}$ |
-| **Capacitance $C$** | **$3.5187 \times 10^{-11}\ \text{F/m}$** ($35.19\ \text{nF/km}$) | $3.5194 \times 10^{-11}\ \text{F/m}$ |
+| $r'$ | $0.0389\ \text{m}$ | $0.03894\ \text{m}$ |
+| $\mathrm{GMD}$ | $1.26\ \text{m}$ | $1.2599\ \text{m}$ |
+| $\mathrm{GMR}_L$ | $0.243\ \text{m}$ | $0.2435\ \text{m}$ |
+| $\mathrm{GMR}_C$ | $0.259\ \text{m}$ | $0.2586\ \text{m}$ |
+| **Inductance $L$** | $3.29161 \times 10^{-7}\ \text{H/m}$ | **$3.2870 \times 10^{-7}\ \text{H/m}$** |
+| **Capacitance $C$** | $3.51943 \times 10^{-11}\ \text{F/m}$ | **$3.5187 \times 10^{-11}\ \text{F/m}$** |
 
-*(The small difference in the 4th significant digit comes from rounding $\mathrm{GMD}$ and $\mathrm{GMR}$ to 2–3 decimal places on paper.)*
-
-| Command Window Output | Handwritten Check |
-|---|---|
-| ![Command Window output](bundle-line-parameters/images/command-window-output.png) | ![Hand calculation verification](bundle-line-parameters/images/hand-calculation-verification.png) |
+*(The slight difference in the 4th significant digit comes from rounding $\mathrm{GMD}$, $\mathrm{GMR}_L$, and $\mathrm{GMR}_C$ to 2–3 decimal places in the manual calculation.)*
 
 ---
 
@@ -152,8 +182,7 @@ Transmission-Line-and-Load-Analysis/
 │   ├── report-fa.pdf                          # Original assignment report (Persian)
 │   └── images/
 │       ├── parameter-input-dialog.png
-│       ├── command-window-output.png
-│       └── hand-calculation-verification.png
+│       └── command-window-output.png
 └── pv-curve-rl-rc-loads/
     ├── pv_curve_rl_load.m                     # 40-point Simulink sweep & P-V plot
     ├── untitled1.slx                          # Three-phase Simulink model
