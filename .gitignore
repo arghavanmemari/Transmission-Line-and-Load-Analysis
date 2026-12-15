@@ -1,0 +1,28 @@
+# MATLAB / Simulink generated, cache, and backup files
+slprj/
+**/slprj/
+*.slxc
+*.asv
+*.autosave
+*.mat
+*.mex*
+*.mlappinstall
+*.mltbx
+*.prj
+codegen/
+*_ert_rtw/
+*_grt_rtw/
+*_rtw/
+sccprj/
+
+# Office temporary lock files
+~$*
+
+# Editors & OS metadata
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
